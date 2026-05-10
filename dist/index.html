@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>计算器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar">
+      <div class="sidebar-title">选择计算器</div>
+      <div class="sidebar-item active" data-mode="trapezoid">
+        <span class="sidebar-icon">📐</span>
+        <span>梯形求解器</span>
+      </div>
+      <div class="sidebar-item" data-mode="hoof">
+        <span class="sidebar-icon">猪蹄</span>
+        <span>猪蹄形求解器</span>
+      </div>
+      <div class="sidebar-item" data-mode="butterfly">
+        <span class="sidebar-icon">🦋</span>
+        <span>蝴蝶型求解器</span>
+      </div>
+      <div class="sidebar-item" data-mode="triangle">
+        <span class="sidebar-icon">△</span>
+        <span>三角形航向</span>
+      </div>
+      <div class="sidebar-item" data-mode="wind">
+        <span class="sidebar-icon">🌀</span>
+        <span>风向计算</span>
+      </div>
+      <div class="sidebar-item" data-mode="clock">
+        <span class="sidebar-icon">🕐</span>
+        <span>时钟航向</span>
+      </div>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <button id="btn-menu" class="btn-icon" title="菜单">☰</button>
+      <span id="topbar-title" class="topbar-title">梯形求解器</span>
+    </div>
+
+    <!-- ═══════ Trapezoid Calculator ═══════ -->
+    <div id="page-trapezoid" class="page">
+      <div class="input-group">
+        <div class="group-title">输入参数 (至少填3个)</div>
+        <div class="input-grid">
+          <div class="field">
+            <label for="t-a">上底 a (m)</label>
+            <input id="t-a" type="number" step="any" placeholder="未知" />
+          </div>
+          <div class="field">
+            <label for="t-b">下底 b (m)</label>
+            <input id="t-b" type="number" step="any" placeholder="未知" />
+          </div>
+          <div class="field">
+            <label for="t-h">左腿高度 h (m)</label>
+            <input id="t-h" type="number" step="any" placeholder="未知" />
+          </div>
+          <div class="field">
+            <label for="t-c">右斜边 c (m)</label>
+            <input id="t-c" type="number" step="any" placeholder="未知" />
+          </div>
+          <div class="field">
+            <label for="t-delta">右下角 δ (°)</label>
+            <input id="t-delta" type="number" step="any" placeholder="未知" />
+          </div>
+          <div class="field">
+            <label for="t-gamma">右上角 γ (°)</label>
+            <input id="t-gamma" type="number" step="any" placeholder="未知" />
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="t-solve" class="btn btn-solve">求解</button>
+        <button id="t-clear" class="btn btn-clear">清空</button>
+        <div class="btn-spacer"></div>
+        <button id="t-flipH" class="btn btn-flip" disabled>水平翻转</button>
+        <button id="t-flipV" class="btn btn-flip" disabled>垂直翻转</button>
+      </div>
+      <div id="t-canvas" class="canvas-wrap">
+        <svg id="t-svg" width="100%" height="100%"></svg>
+      </div>
+    </div>
+
+    <!-- ═══════ Hoof Calculator ═══════ -->
+    <div id="page-hoof" class="page hidden">
+      <div id="h-canvas" class="canvas-wrap-hoof">
+        <svg id="h-svg" width="100%" height="100%"></svg>
+        <!-- Floating inputs will be positioned by JS -->
+        <input id="h-W" class="hoof-input" placeholder="顶宽W" />
+        <input id="h-L12" class="hoof-input" placeholder="底宽L12" />
+        <input id="h-H" class="hoof-input" placeholder="H(高)" />
+        <input id="h-L34" class="hoof-input" placeholder="边3-4" />
+        <input id="h-L24" class="hoof-input" placeholder="边2-4" />
+        <input id="h-a3" class="hoof-input" placeholder="∠3" />
+        <input id="h-a4" class="hoof-input" placeholder="∠4" />
+        <input id="h-a2" class="hoof-input" placeholder="∠2" />
+      </div>
+      <div class="hoof-bottom">
+        <div id="h-info" class="hoof-info">提示：点击两点看航向 (右键清空)</div>
+        <div class="hoof-btn-row">
+          <button id="h-solve" class="btn btn-solve hoof-calc-btn">一键计算</button>
+          <button id="h-clear" class="btn btn-clear hoof-clear-btn">清空</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ Butterfly Calculator ═══════ -->
+    <div id="page-butterfly" class="page hidden">
+      <div class="bf-topbar">
+        <label class="bf-check"><input type="checkbox" id="bf-axis" checked /> 轴对齐 (竖边⊥底边)</label>
+        <button id="bf-clear" class="bf-link-btn">清空</button>
+      </div>
+      <div class="bf-tip" id="bf-tip">💡 轴对齐模式: 最少 3 项</div>
+      <div id="bf-canvas" class="canvas-wrap-bf">
+        <svg id="bf-svg" width="100%" height="100%"></svg>
+        <div class="bf-inputs-overlay" id="bf-inputs-overlay">
+          <!-- Inputs created dynamically by JS -->
+        </div>
+      </div>
+      <div class="bf-info-bar" id="bf-info">滚轮缩放 · 中键拖动 · 单击输入框编辑</div>
+      <button id="bf-solve" class="bf-solve-btn">执行推算</button>
+      <div class="bf-status" id="bf-status"></div>
+    </div>
+
+    <!-- ═══════ Triangle Nav Calculator - Improved Layout ═══════ -->
+    <div id="page-triangle" class="page hidden">
+      <div class="tri-inputs">
+        <div class="tri-cols">
+          <div class="tri-col">
+            <div class="tri-col-title">边长 (m)</div>
+            <div class="tri-field-row"><label>1→2</label><input id="tri-l12" type="number" step="any" placeholder="—" /></div>
+            <div class="tri-field-row"><label>2→3</label><input id="tri-l23" type="number" step="any" placeholder="—" /></div>
+            <div class="tri-field-row"><label>1→3</label><input id="tri-l13" type="number" step="any" placeholder="—" /></div>
+          </div>
+          <div class="tri-col">
+            <div class="tri-col-title">角度 (°)</div>
+            <div class="tri-field-row"><label>∠1</label><input id="tri-a1" type="number" step="any" placeholder="—" /></div>
+            <div class="tri-field-row"><label>∠2</label><input id="tri-a2" type="number" step="any" placeholder="—" /></div>
+            <div class="tri-field-row"><label>∠3</label><input id="tri-a3" type="number" step="any" placeholder="—" /></div>
+          </div>
+        </div>
+        <div class="tri-orient-row">
+          <div class="tri-field-row"><label>基准边</label>
+            <input id="tri-edge" type="text" value="23" placeholder="12/21/23..." />
+          </div>
+          <div class="tri-field-row"><label>航向°</label><input id="tri-bearing" type="number" step="any" value="315" /></div>
+          <div class="tri-mirror-group">
+            <button id="tri-left" class="tri-mirror-btn active">左</button>
+            <button id="tri-right" class="tri-mirror-btn">右</button>
+          </div>
+          <button id="tri-solve" class="btn btn-solve tri-calc-btn">计算</button>
+        </div>
+        <div class="tri-clear-row">
+          <button id="tri-clear" class="btn btn-clear tri-clear-btn">清空</button>
+        </div>
+      </div>
+      <div id="tri-canvas" class="canvas-wrap-tri">
+        <svg id="tri-svg" width="100%" height="100%"></svg>
+      </div>
+      <div id="tri-info" class="tri-info">提示：点击两点看航向 (右键清空)</div>
+    </div>
+
+    <!-- ═══════ Wind Calculator ═══════ -->
+    <div id="page-wind" class="page hidden">
+      <div class="wind-section">
+        <div class="wind-section-title">当地风向</div>
+        <div class="wind-dir-grid">
+          <button class="wind-dir-btn" data-dir="东" data-angle="90">东</button>
+          <button class="wind-dir-btn" data-dir="南" data-angle="180">南</button>
+          <button class="wind-dir-btn" data-dir="西" data-angle="270">西</button>
+          <button class="wind-dir-btn" data-dir="北" data-angle="0">北</button>
+          <button class="wind-dir-btn" data-dir="东南" data-angle="135">东南</button>
+          <button class="wind-dir-btn" data-dir="东北" data-angle="45">东北</button>
+          <button class="wind-dir-btn" data-dir="西南" data-angle="225">西南</button>
+          <button class="wind-dir-btn" data-dir="西北" data-angle="315">西北</button>
+        </div>
+        <div class="wind-custom-row">
+          <label>自定义风向°</label>
+          <input id="wind-custom" type="number" min="0" max="360" step="any" placeholder="0-360" />
+        </div>
+        <div id="wind-hint" class="wind-hint">请选择风向</div>
+      </div>
+      <div class="wind-section">
+        <div class="wind-section-title">风向性质</div>
+        <div class="wind-nature">
+          <div class="wind-nature-col">
+            <div class="wind-nature-label left-label">← 左侧风 (加)</div>
+            <button class="wind-nature-btn" data-offset="45" data-left="true">左前侧 +45°</button>
+            <button class="wind-nature-btn" data-offset="90" data-left="true">正左侧 +90°</button>
+            <button class="wind-nature-btn" data-offset="135" data-left="true">左后侧 +135°</button>
+          </div>
+          <div class="wind-nature-col">
+            <div class="wind-nature-label right-label">右侧风 (减) →</div>
+            <button class="wind-nature-btn" data-offset="45" data-left="false">右前侧 -45°</button>
+            <button class="wind-nature-btn" data-offset="90" data-left="false">正右侧 -90°</button>
+            <button class="wind-nature-btn" data-offset="135" data-left="false">右后侧 -135°</button>
+          </div>
+        </div>
+      </div>
+      <div class="wind-section">
+        <div class="wind-section-title">航向角</div>
+        <div class="wind-result-row">
+          <div id="wind-result-value" class="wind-result-value">—</div>
+          <div id="wind-formula" class="wind-formula"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ Clock Calculator ═══════ -->
+    <div id="page-clock" class="page hidden">
+      <div class="clock-title">时钟 → 航向角</div>
+      <div class="clock-section">
+        <div class="clock-section-title">输入时间 (12小时制)</div>
+        <div class="clock-time-row">
+          <label>小时</label>
+          <input id="clock-hour" type="number" min="0" max="11" value="5" />
+          <span class="clock-colon">:</span>
+          <label>分钟</label>
+          <input id="clock-min" type="number" min="0" max="59" value="30" />
+        </div>
+        <div class="clock-hint">小时 0~11，分钟 0~59</div>
+      </div>
+      <div class="clock-section">
+        <div class="clock-section-title">计算结果</div>
+        <div class="clock-result-card">
+          <div class="clock-result-row">
+            <label>时针</label>
+            <span id="clock-hour-res" class="clock-res hour-color">—</span>
+            <span class="clock-formula-small">时×30 + 分×0.5</span>
+          </div>
+          <div class="clock-result-row">
+            <label>分针</label>
+            <span id="clock-min-res" class="clock-res min-color">—</span>
+            <span class="clock-formula-small">分×6</span>
+          </div>
+          <div class="clock-result-row">
+            <label>夹角</label>
+            <span id="clock-gap-res" class="clock-res gap-color">—</span>
+            <span class="clock-formula-small">取两角中较小者</span>
+          </div>
+          <div id="clock-formula" class="clock-formula-text"></div>
+        </div>
+      </div>
+      <div class="clock-note">时针: 时×30 + 分×0.5 | 分针: 分×6 | 夹角取两角中较小者</div>
+    </div>
+
+    <!-- ═══════ Disguise: Win11 Calculator (1:1 pixel-perfect clone) ═══════ -->
+    <div id="page-disguise" class="page hidden" tabindex="0">
+      <textarea id="w11-key-sink" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="win11-nav">
+        <button class="win11-hamburger" id="win11-menu">
+          <div class="win11-hamburger-icon">
+            <span></span><span></span><span></span>
+          </div>
+        </button>
+        <span class="win11-mode-label">标准<span class="win11-mode-chevron"></span></span>
+        <button class="win11-history-btn" id="win11-history" title="历史记录">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="6.5" stroke="#1a1a1a" stroke-width="1.2"/>
+            <polyline points="8,4 8,8 11,8" stroke="#1a1a1a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="win11-display">
+        <div class="win11-expression" id="win11-expr"></div>
+        <div class="win11-result" id="win11-result">0</div>
+      </div>
+      <div class="win11-memory-row">
+        <button class="win11-mem-btn" data-mem="MC">MC</button>
+        <button class="win11-mem-btn" data-mem="MR">MR</button>
+        <button class="win11-mem-btn" data-mem="M+">M+</button>
+        <button class="win11-mem-btn" data-mem="M-">M−</button>
+        <button class="win11-mem-btn" data-mem="MS">MS</button>
+        <button class="win11-mem-btn" data-mem="M▼">M▾</button>
+      </div>
+      <div class="win11-grid">
+        <button class="win11-btn win11-func" data-act="%">%</button>
+        <button class="win11-btn win11-func" data-act="CE">CE</button>
+        <button class="win11-btn win11-func" data-act="C">C</button>
+        <button class="win11-btn win11-func" data-act="BS">
+          <svg width="18" height="14" viewBox="0 0 18 14" fill="none">
+            <path d="M6.5 1L1 7L6.5 13H17V1H6.5Z" stroke="#1a1a1a" stroke-width="1.1" fill="none"/>
+            <line x1="11" y1="4.5" x2="7.5" y2="9.5" stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round"/>
+            <line x1="7.5" y1="4.5" x2="11" y2="9.5" stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="win11-btn win11-func" data-act="1/x">
+          <span class="win11-frac"><span class="win11-frac-num">1</span><span class="win11-frac-den">x</span></span>
+        </button>
+        <button class="win11-btn win11-func" data-act="x2">x²</button>
+        <button class="win11-btn win11-func" data-act="sqrt">²√x</button>
+        <button class="win11-btn win11-op" data-act="÷">÷</button>
+        <button class="win11-btn win11-num" data-act="7">7</button>
+        <button class="win11-btn win11-num" data-act="8">8</button>
+        <button class="win11-btn win11-num" data-act="9">9</button>
+        <button class="win11-btn win11-op" data-act="×">×</button>
+        <button class="win11-btn win11-num" data-act="4">4</button>
+        <button class="win11-btn win11-num" data-act="5">5</button>
+        <button class="win11-btn win11-num" data-act="6">6</button>
+        <button class="win11-btn win11-op" data-act="-">−</button>
+        <button class="win11-btn win11-num" data-act="1">1</button>
+        <button class="win11-btn win11-num" data-act="2">2</button>
+        <button class="win11-btn win11-num" data-act="3">3</button>
+        <button class="win11-btn win11-op" data-act="+">+</button>
+        <button class="win11-btn win11-num" data-act="negate">+/−</button>
+        <button class="win11-btn win11-num win11-zero" data-act="0">0</button>
+        <button class="win11-btn win11-num" data-act=".">.</button>
+        <button class="win11-btn win11-eq" data-act="=">=</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

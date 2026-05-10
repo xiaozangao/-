@@ -1,0 +1,11 @@
+{
+  "identifier": "default",
+  "description": "Default capability for the app",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:window:allow-set-title",
+    "global-shortcut:default"
+  ]
+}
